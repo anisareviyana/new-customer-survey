@@ -1,0 +1,8 @@
+{
+  "name": "Panorama JTB Mobile Survey",
+  "description": "Survey kepuasan pelanggan Panorama JTB yang responsif dengan navigasi 9 tahap, logika kondisional untuk layanan local guide, tim dokumen, sales/marketing, serta cerita pengalaman.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
