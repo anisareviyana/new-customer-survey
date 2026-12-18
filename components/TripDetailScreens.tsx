@@ -153,7 +153,11 @@ export const TripDetailScreen: React.FC<TripDetailProps> = ({
                 <button
                   type="button"
                   onClick={hasSubmittedSurvey ? onViewSubmittedReceipt : onStartSurveyFlow}
-                  className="ios-btn-glass w-full min-h-[46px] px-5 py-2.5 rounded-full font-semibold text-sm text-slate-900 flex items-center justify-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2762B]/60"
+                  className={`w-full min-h-[46px] px-5 py-2.5 rounded-full font-semibold text-sm flex items-center justify-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2762B]/60 ${
+                    hasSubmittedSurvey
+                      ? 'bg-[#FFF3E8] border border-[#F2762B]/30 text-[#C95210]'
+                      : 'ios-btn-glass text-slate-900'
+                  }`}
                 >
                   <span className="w-5 h-5 rounded-full bg-gradient-to-b from-[#FF934A] to-[#F2762B] text-white flex items-center justify-center flex-shrink-0 shadow-sm">
                     <Check size={12} strokeWidth={3} />

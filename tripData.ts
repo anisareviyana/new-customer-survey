@@ -41,7 +41,7 @@ export const getTripDetailContent = (lang: Language): TripDetailContent => {
       ? 'Mr. Taufik, thank you for being part of our journey. Your feedback matters — please fill in the survey within three days of your return. We look forward to welcoming you back!'
       : 'Bapak/Ibu Taufik, terima kasih telah menjadi bagian dari perjalanan bersama kami. Masukan Anda sangat berarti — mohon isi survei dalam tiga hari setelah kepulangan Anda. Kami menantikan perjalanan berikutnya!',
     promptCta: isEn ? 'Submit survey' : 'Isi survei',
-    promptDoneCta: isEn ? 'Survey submitted' : 'Survei telah dikirim',
+    promptDoneCta: isEn ? 'Already submitted · View receipt' : 'Sudah dikirim · Lihat status',
     submittedMessage: isEn
       ? "Thank you for taking part! You've already submitted this survey. We appreciate your input and hope to see you in future surveys."
       : 'Terima kasih telah berpartisipasi! Anda sudah mengirimkan survei ini. Kami sangat menghargai masukan Anda dan berharap dapat bertemu di survei perjalanan berikutnya.',

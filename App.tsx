@@ -30,7 +30,7 @@ type ScreenStage = 'trip_detail' | 'start_survey' | 'survey' | 'survey_submitted
 
 const STORAGE_KEY = 'panorama_jtb_csat_survey_draft';
 const LANG_STORAGE_KEY = 'panorama_jtb_csat_survey_lang_v2';
-const SUBMITTED_STORAGE_KEY = 'panorama_jtb_csat_survey_submitted_v1';
+const LEGACY_SUBMITTED_STORAGE_KEY = 'panorama_jtb_csat_survey_submitted_v1';
 
 function App() {
   const [lang, setLang] = useState<Language>(() => {
@@ -43,13 +43,13 @@ function App() {
   });
   const [screen, setScreen] = useState<ScreenStage>('trip_detail');
   const [tripTab, setTripTab] = useState<TripTabKey>('itinerary');
-  const [hasSubmittedSurvey, setHasSubmittedSurvey] = useState<boolean>(() => {
+  const [hasSubmittedSurvey, setHasSubmittedSurvey] = useState<boolean>(false);
+
+  useEffect(() => {
     try {
-      return localStorage.getItem(SUBMITTED_STORAGE_KEY) === 'true';
-    } catch {
-      return false;
-    }
-  });
+      localStorage.removeItem(LEGACY_SUBMITTED_STORAGE_KEY);
+    } catch {}
+  }, []);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [responses, setResponses] = useState<SurveyResponse>(() => {
     try {
@@ -202,7 +202,6 @@ function App() {
       setHasSubmittedSurvey(true);
       setScreen('survey_submitted');
       try {
-        localStorage.setItem(SUBMITTED_STORAGE_KEY, 'true');
         localStorage.removeItem(STORAGE_KEY);
       } catch {}
     }, 1250);
@@ -519,22 +518,20 @@ function App() {
             </main>
           </div>
 
-          {/* Mobile Floating Liquid Glass Capsule CTA */}
+          {/* Mobile Floating Liquid Glass CTA */}
           <footer className="absolute bottom-6 left-4 right-4 z-30">
-            <div className="alvis-glass-dock rounded-full p-1.5">
-              <button
-                type="button"
-                onClick={() => setScreen('survey')}
-                className="ios-btn-primary w-full h-11 min-h-[44px] pl-6 pr-2 rounded-full text-white font-semibold text-sm flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2762B]/60"
-              >
-                <span>
-                  {totalAnsweredCount > 0 ? tripInfo.continueButton : tripInfo.startButton}
-                </span>
-                <span className="w-8 h-8 rounded-full bg-white/95 text-[#F2762B] shadow-sm flex items-center justify-center flex-shrink-0">
-                  <ChevronRight size={18} strokeWidth={2.75} />
-                </span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setScreen('survey')}
+              className="ios-btn-primary w-full h-12 min-h-[48px] pl-6 pr-2.5 rounded-full text-white font-semibold text-sm flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2762B]/60"
+            >
+              <span>
+                {totalAnsweredCount > 0 ? tripInfo.continueButton : tripInfo.startButton}
+              </span>
+              <span className="w-8 h-8 rounded-full bg-white/95 text-[#F2762B] shadow-sm flex items-center justify-center flex-shrink-0">
+                <ChevronRight size={18} strokeWidth={2.75} />
+              </span>
+            </button>
           </footer>
         </div>
       );
@@ -780,64 +777,62 @@ function App() {
           </main>
         </div>
 
-        {/* --- Mobile Floating iOS 26 Liquid Glass Pill Dock --- */}
-        <footer className="absolute bottom-6 left-3.5 right-3.5 z-30">
-          <div className="alvis-glass-dock rounded-full p-1.5 flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleBack}
-              disabled={isSubmitting}
-              aria-label={isEn ? 'Previous step' : 'Langkah sebelumnya'}
-              className="ios-btn-glass w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center flex-shrink-0 text-[#DC5F16]"
-            >
-              <ChevronLeft size={20} />
-            </button>
+        {/* --- Mobile Floating iOS 26 Liquid Glass Actions --- */}
+        <footer className="absolute bottom-6 left-4 right-4 z-30 flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleBack}
+            disabled={isSubmitting}
+            aria-label={isEn ? 'Previous step' : 'Langkah sebelumnya'}
+            className="ios-btn-glass w-12 h-12 min-w-[48px] min-h-[48px] rounded-full flex items-center justify-center flex-shrink-0 text-[#DC5F16]"
+          >
+            <ChevronLeft size={20} />
+          </button>
 
-            <button
-              type="button"
-              onClick={handleNext}
-              disabled={isSubmitting}
-              className={`
-                flex-1 h-11 min-h-[44px] pl-4 pr-2 rounded-full font-semibold text-sm flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2762B]/60
-                ${isStepValid && !isSubmitting
-                  ? 'ios-btn-primary text-white'
-                  : 'ios-btn-glass text-slate-700'}
-              `}
-            >
-              <span className="truncate">
-                {isSubmitting
+          <button
+            type="button"
+            onClick={handleNext}
+            disabled={isSubmitting}
+            className={`
+              flex-1 h-12 min-h-[48px] pl-5 pr-2.5 rounded-full font-semibold text-sm flex items-center justify-between gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2762B]/60
+              ${isStepValid && !isSubmitting
+                ? 'ios-btn-primary text-white'
+                : 'ios-btn-glass text-slate-700'}
+            `}
+          >
+            <span className="truncate">
+              {isSubmitting
+                ? isEn
+                  ? 'Submitting...'
+                  : 'Mengirim survei...'
+                : !isStepValid
                   ? isEn
-                    ? 'Submitting...'
-                    : 'Mengirim survei...'
-                  : !isStepValid
+                    ? `Complete ${missingQuestionItems.length} required`
+                    : `Lengkapi ${missingQuestionItems.length} wajib`
+                  : currentStepIndex === totalSteps - 1
                     ? isEn
-                      ? `Complete ${missingQuestionItems.length} required`
-                      : `Lengkapi ${missingQuestionItems.length} wajib`
-                    : currentStepIndex === totalSteps - 1
-                      ? isEn
-                        ? 'Submit Survey'
-                        : 'Kirim Survei'
-                      : isEn
-                        ? 'Next Step'
-                        : 'Lanjut Langkah Berikut'}
-              </span>
-              <span
-                className={`w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 shadow-sm ${
-                  isStepValid ? 'bg-white/95 text-[#F2762B]' : 'bg-[#FFF1E6] text-[#DC5F16]'
-                }`}
-              >
-                {isSubmitting ? (
-                  <span className="ios-loader-ring w-3.5 h-3.5" />
-                ) : !isStepValid ? (
-                  <ArrowDown size={14} strokeWidth={2.5} />
-                ) : currentStepIndex === totalSteps - 1 ? (
-                  <Send size={13} />
-                ) : (
-                  <ChevronRight size={15} strokeWidth={2.75} />
-                )}
-              </span>
-            </button>
-          </div>
+                      ? 'Submit Survey'
+                      : 'Kirim Survei'
+                    : isEn
+                      ? 'Next Step'
+                      : 'Lanjut Langkah Berikut'}
+            </span>
+            <span
+              className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 shadow-sm ${
+                isStepValid ? 'bg-white/95 text-[#F2762B]' : 'bg-[#FFF1E6] text-[#DC5F16]'
+              }`}
+            >
+              {isSubmitting ? (
+                <span className="ios-loader-ring w-3.5 h-3.5" />
+              ) : !isStepValid ? (
+                <ArrowDown size={14} strokeWidth={2.5} />
+              ) : currentStepIndex === totalSteps - 1 ? (
+                <Send size={13} />
+              ) : (
+                <ChevronRight size={16} strokeWidth={2.75} />
+              )}
+            </span>
+          </button>
         </footer>
       </div>
     );
